@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Inicio - Tienda Online</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        body { background-color: #f4f7f6; padding: 40px; }
+        .admin-section { background: #fff1f1; border: 1px solid #f5c6cb; border-radius: 15px; padding: 25px; margin-top: 30px; }
+        .menu-card { background: white; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); padding: 25px; }
+        .form-btn { margin-top: 15px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <div class="menu-card mb-4">
+        <div class="d-flex justify-content-between align-items-center">
+            <h1 class="fw-bold mb-0">Gestión de Tienda</h1>
+            <div class="d-flex align-items-center">
+                <a href="/api/items/" class="btn btn-primary px-4 me-2">📦 Catálogo</a>
+                <a href="/api/items/stats" class="btn btn-outline-dark px-4 me-3">📊 Stats</a>
+
+                <!--<span sec:authorize="isAuthenticated()" class="border-start ps-3">
+                    Hola, <strong th:text="${#authentication.name}"></strong> |
+                    <a href="/logout" class="text-danger text-decoration-none small fw-bold">SALIR</a>
+                </span>
+                <a sec:authorize="!isAuthenticated()" href="/login" class="btn btn-success">🔑 Login</a>-->
+            </div>
+        </div>
+    </div>
+
+    <div th:if="${mensaje}" class="mb-4">
+        <div th:class="'alert alert-dismissible fade show alert-' + ${tipo}" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>
+            <span th:text="${mensaje}">Mensaje de confirmación</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    </div>
+
+    <div sec:authorize="hasAuthority('ADMIN')" class="admin-section shadow-sm">
+        <h2 class="text-danger mb-4"><i class="bi bi-shield-lock-fill"></i> Herramientas de Administrador</h2>
+
+        <div class="row align-items-stretch">
+            <div class="col-md-6 border-end d-flex flex-column">
+                <h4 class="mb-3">✨ Nuevo Producto</h4>
+                <form th:action="@{/api/items/}" method="post" class="d-flex flex-column h-100">
+                    <div class="mb-2"><input type="text" name="title" class="form-control" placeholder="Título" required></div>
+                    <div class="mb-2"><input type="text" name="category" class="form-control" placeholder="Categoría" required></div>
+                    <div class="row g-2 mb-2">
+                        <div class="col"><input type="number" name="price" step="0.01" class="form-control" placeholder="Precio (€)" required></div>
+                        <div class="col"><input type="number" name="count" class="form-control" placeholder="Stock" required></div>
+                    </div>
+                    <div class="mb-2"><input type="text" name="manufacturer" class="form-control" placeholder="Fabricante" required></div>
+
+                    <button type="submit" class="btn btn-danger w-100 form-btn shadow-sm mt-auto">Guardar Producto</button>
+                </form>
+            </div>
+
+            <div class="col-md-6 ps-4 d-flex flex-column">
+                <h4 class="mb-3">🔄 Cambio Masivo</h4>
+                <p class="text-muted small">Mueve todos los productos de categoría rápidamente.</p>
+                <form th:action="@{/api/items/update-category}" method="post" class="d-flex flex-column h-100">
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-secondary">ORIGEN</label>
+                        <input type="text" name="antigua" class="form-control" placeholder="Ej: joyeria" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-secondary">DESTINO</label>
+                        <input type="text" name="nueva" class="form-control" placeholder="Ej: jewelry" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-warning w-100 form-btn shadow-sm text-dark mt-auto">Ejecutar Cambio</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
